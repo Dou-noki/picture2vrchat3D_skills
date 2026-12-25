@@ -1,0 +1,5 @@
+;const urls=[];for(let s of src){
+ s=s.replaceAll('./three.core.min.js',urls[0]).replaceAll("'three'","'"+urls[1]+"'").replaceAll('../utils/BufferGeometryUtils.js',urls[2]).replaceAll('./GLTFLoader.js',urls[3]).replaceAll('./OrbitControls.js',urls[4])
+ urls.push(URL.createObjectURL(new Blob([s],{type:'text/javascript'})))
+}
+import(urls.at(-1)).catch(e=>{document.getElementById('loading').innerText='请使用启用 WebGL 2 的浏览器打开。'+e.message;console.error(e)})</script></body></html>

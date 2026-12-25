@@ -1,0 +1,276 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gemini · 角色图鉴</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{font:14px/1.4 "Segoe UI","Microsoft YaHei UI",sans-serif;color:#2e3c65;--focus:#6649ae;--accent:#7662d5;--dim:#6d79a2;--glass:rgba(249,251,255,.86);--line:rgba(91,114,177,.16);--control:#ede9fb;--hi:white;--fg:#394875;--side:326px}
+body{margin:0;overflow:hidden;color:var(--fg);background:#d6e3ff}
+body.night{--glass:#222c50df;--line:#8caaf638;--control:#34406b;--accent:#657deb;--focus:#f4f7ff;--hi:#3e4d79;--dim:#b5bfeb;--fg:#eaeeff}
+#back{position:fixed;inset:0;background:radial-gradient(ellipse at 35% 66%,#fff6ff 0%,#e7e3ff 34%,#c8c5f2 65%,#ae9dda 106%)}
+body.night #back{background:radial-gradient(ellipse at 38% 75%,#495991 0%,#26325f 45%,#101938 86%,#0d1335)}
+#stage{position:fixed;inset:0 var(--side) 0 0;isolation:isolate}
+body.ground:not(.test) #stage{bottom:66px}
+@media(max-height:675px){body.ground:not(.test) #stage{bottom:58px}}
+@media(max-width:885px) and (min-height:536px){body.ground:has(aside.on):not(.test) #stage{bottom:min(276px,45vh)}}
+#field{position:absolute;width:107vh;height:107vh;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:-1;overflow:visible}
+#sky{position:absolute;inset:0;pointer-events:none;z-index:-2;overflow:visible;opacity:.82}
+#sky i{display:block;position:absolute;border-radius:50%;background:white;box-shadow:0 0 11px 1px #fff8}
+#sky i.flare{clip-path:polygon(50% 0,61% 37%,93% 50%,61% 61%,50% 100%,38% 62%,6% 50%,38% 38%)}
+.night #field{opacity:.7}
+canvas{display:block;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+#loading{position:fixed;top:47%;text-align:center;left:0;right:var(--side);font-weight:600;color:var(--fg);letter-spacing:2px;pointer-events:none}
+header{position:fixed;left:34px;top:29px;display:flex;align-items:center;gap:12px;pointer-events:none;color:var(--fg)}
+header strong{font:italic 600 37px/1 Georgia,serif;letter-spacing:-1.5px}
+header small{border-left:1px solid #7284b876;padding-left:16px;font-size:13px;letter-spacing:2px;margin:5px 0 0 4px;font-weight:500}
+button,select{font:inherit;color:inherit;border:0;border-radius:11px;background:none;padding:10px 14px;cursor:pointer;transition:background .18s,color .18s,box-shadow .18s;touch-action:manipulation}
+button:hover,select:hover{background:var(--hi);color:var(--focus)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #86aaff}
+button[aria-pressed=true],#quick button[aria-pressed=true]{color:white;background:var(--accent);box-shadow:0 3px 9px #304b981f,inset 0 1px #ffffff38}
+aside,nav{background:var(--glass);backdrop-filter:blur(18px);box-shadow:0px 13px 42px #354e9622,inset 0 1px #ffffff3b;border:1px solid #ffffff80}
+.night aside,.night nav{border-color:var(--line)}
+aside{position:fixed;right:32px;top:50%;transform:translateY(-50%);width:288px;padding:24px;border-radius:24px;max-height:calc(100% - 32px);overflow:auto;scrollbar-width:thin}
+h2{font-size:17px;color:var(--fg);margin:0;letter-spacing:.04em;font-weight:650;display:flex;align-items:center;gap:8px}
+h2 svg{color:var(--accent)}
+h2 span{margin-left:auto;font:600 10.5px "Segoe UI",sans-serif;color:var(--dim);letter-spacing:.14em}
+#quick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:20px 0 13px}
+#quick button{padding:11px 3px;white-space:nowrap;background:var(--control);font-size:13px;font-weight:500}
+#quick button:hover{background:var(--hi);box-shadow:inset 0 0 0 1px #768ee281}
+select{background:var(--hi);border:1px solid var(--line);width:100%;padding:10px 9px;outline-offset:0;font-size:13px}
+#show{width:100%;margin:10px 0 0;display:flex;gap:8px;align-items:center;justify-content:center;color:var(--focus);font-size:13px;font-weight:600;background:transparent;border:1px solid #7084d785}
+#show:hover{background:var(--hi)}
+#show[aria-pressed=true]{background:var(--accent);color:#fff}
+.sep{height:1px;background:var(--line);margin:21px 0 11px}
+.toggle{display:flex;align-items:center;width:100%;padding:10px 1px;justify-content:space-between;font-size:13px;cursor:pointer}
+.toggle:last-child{padding-bottom:0}
+input[type=checkbox]{appearance:none;width:34px;height:20px;padding:3px;margin:0;background:#97a2c27a;border-radius:15px;cursor:pointer;transition:.17s}
+input:checked{background:var(--accent)}input:before{content:"";display:block;border-radius:100%;background:white;width:14px;height:14px;box-shadow:0 1px 3px #18245135;transition:.17s}
+input:checked:before{transform:translateX(14px)}
+#caption{position:fixed;bottom:36px;right:32px;width:288px;text-align:center;font-size:12px;letter-spacing:.02em;color:var(--fg);opacity:.87;pointer-events:none}
+@media(max-height:630px){#caption{display:none}}
+nav{position:fixed;left:calc((100% - var(--side))/2);transform:translateX(-50%);bottom:26px;white-space:nowrap;display:flex;gap:3px;padding:5px;border-radius:18px;align-items:center}
+nav button{font-weight:500;font-size:13px;padding:10px 15px}nav b{width:1px;height:20px;background:var(--line);margin:0 5px}
+#spin,#reset{padding-inline:10px;display:flex;align-items:center;justify-content:center}
+#open{display:none}
+@media(max-width:1250px){#caption{display:none}header{top:18px;left:18px}header small{display:none}aside{right:22px}}
+@media(max-width:885px),(max-height:535px){
+:root{--side:0px}#open{display:block;position:fixed;right:14px;top:15px;z-index:4;background:var(--glass);color:var(--focus);font-weight:600}
+header strong{font-size:26px}header svg{width:28px;height:28px}header{gap:8px}
+aside{display:none;right:12px;max-height:calc(100% - 140px);top:66px;transform:none}
+aside.on{display:block}nav{bottom:15px}nav button{padding-inline:12px}#back{background-position:center center}
+}
+@media(max-width:885px) and (min-height:536px){
+ aside.on{display:grid;grid-template-columns:1fr 1fr;gap:8px;top:auto;bottom:12px;left:50%;right:auto;transform:translateX(-50%);width:min(460px,calc(100% - 22px));padding:15px;border-radius:20px;max-height:42vh}
+ aside h2,aside .sep{display:none}
+ #quick{grid-column:span 2;gap:6px;margin:0 0 2px}
+ #quick button{padding:8px 2px}#show{margin:0}
+ .toggle,.toggle:last-child{padding:4px 1px;font-size:12px}aside label:nth-last-child(1){grid-column:span 2}
+ body:has(aside.on) nav,body:has(aside.on) #caption{display:none}
+ body:has(aside.on) #stage{bottom:min(294px,45vh)}
+ body:has(aside.on) #field{height:65vh;width:65vh}
+}
+@media(max-width:380px) and (min-height:536px){#show{padding-inline:6px}.toggle,.toggle:last-child{letter-spacing:-.4px}}
+body.test #stage{right:0}body.test #back{background-position:50% 50%}body.test aside,body.test header,body.test nav,body.test #caption,body.test #open{display:none}
+#poseLabel{margin-bottom:15px}#bodyPoses{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:21px}
+#bodyPoses button{background:var(--control);padding:10px 2px;font-size:13px}
+#bodyPoses button:hover{box-shadow:inset 0 0 0 1px #667ae87f}
+#bodyPoses button[aria-pressed=true]{background:var(--accent);color:white}
+#quick{margin-top:14px}#caption{bottom:14px}
+.ground .shadow{display:block}.shadow{display:none;position:absolute;pointer-events:none;z-index:-1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(ellipse closest-side,#4550928f,#5863bc47 44%,#596dcb00 99%)}
+.night .shadow{background:radial-gradient(ellipse closest-side,#090d32d0,transparent 99%)}
+@media(max-height:790px){#caption{display:none}aside{padding:19px 22px}.toggle{padding:7px 0}.sep{margin-top:12px}}
+@media(max-width:885px) and (min-height:536px){#bodyPoses{grid-column:1/-1;margin:0;grid-template-columns:repeat(3,1fr);gap:5px}#bodyPoses button{padding:7px 0}#quick{display:none}body:has(aside.on) #stage{bottom:min(276px,45vh)}}
+@media(max-width:414px){nav button{padding-inline:9px}}
+.study{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:12px}.study label{font-size:12px;color:var(--dim)}.study select{font-size:12px;margin-top:5px;color:var(--fg);padding:7px 4px}
+@media(max-width:380px){nav button{padding-inline:6px}#spin,#reset{padding-inline:7px}nav b{margin:0 2px}}
+@media(max-height:870px){#caption{display:none}}
+@media(min-width:886px){aside{padding:20px 21px}#bodyPoses{margin-bottom:17px}.toggle{padding:7px 1px}.sep{margin:14px 0 7px}}
+@media(max-width:885px) and (min-height:536px){
+ .study{margin-top:2px}.study label:nth-last-child(1){grid-column:auto}
+ body:has(aside.on) #stage,body.ground:has(aside.on):not(.test) #stage{bottom:min(325px,44vh)}
+}
+/* The character and its interface share one sheet. */
+:root{--side:350px;--center:calc((100% - var(--side))/2);--serif:Georgia,"Times New Roman","Songti SC",serif}
+body.test{--center:50%}
+#stage{isolation:isolate}
+#field{position:absolute;transform:translate(-50%,-50%);height:100%;width:auto;left:50%;top:50%;z-index:-1;overflow:visible;pointer-events:none}
+.night #field{opacity:.85}
+header{left:clamp(24px,2.7vw,54px);top:clamp(23px,3.6vh,48px);color:var(--fg);gap:13px;text-shadow:0 1px 12px var(--glaze)}
+header strong{display:block;font:500 40px/.98 var(--serif);letter-spacing:-1.6px}
+header small{display:block;border:0;margin:8px 0 0;padding-left:2px;font:500 11px/1.2 "Segoe UI","Microsoft YaHei UI",sans-serif;letter-spacing:.27em;color:var(--caption)}
+header svg{display:block;width:48px;height:48px;color:var(--seal);overflow:visible}
+aside,nav{box-shadow:0 12px 45px var(--fog),inset 0 0 0 4px var(--glass),inset 0 0 0 5px var(--trim);border:1px solid var(--trim);backdrop-filter:blur(14px)}
+aside{width:306px;right:clamp(20px,2.55vw,48px);border-radius:20px;padding:26px;max-height:calc(100% - 72px);scrollbar-color:var(--trim) transparent}
+h2{font-size:16px;letter-spacing:.065em}h2 span{font:500 11px var(--serif);letter-spacing:.15em;color:var(--dim)}
+h2 svg{color:var(--seal)}
+button,select{border-radius:8px}
+#quick,#bodyPoses{gap:6px}
+#quick{margin:15px 0 12px}#quick button,#bodyPoses button{font-size:13px;padding:10px 2px}
+#quick button:hover,#bodyPoses button:hover{background:var(--hi);color:var(--focus);box-shadow:inset 0 0 0 1px var(--trim)}
+#bodyPoses button[aria-pressed=true],#quick button[aria-pressed=true],#show[aria-pressed=true],input:checked{background:var(--active);color:white}
+button[aria-pressed=true]{box-shadow:0 2px 6px var(--fog)}
+#show{border:1px solid var(--trim);font-weight:500}
+.sep{position:relative;margin:19px 0 14px;background:linear-gradient(90deg,var(--trim) 43%,transparent 43% 57%,var(--trim) 57%)}
+.sep:before{content:"";position:absolute;top:50%;left:50%;background:var(--seal);width:10px;height:10px;transform:translate(-50%,-50%);clip-path:polygon(50% 0,65% 34%,100% 50%,65% 66%,50% 100%,35% 66%,0% 50%,35% 34%)}
+select{border-color:var(--line);background-color:var(--hi)}
+input[type=checkbox]:not(:checked){background:var(--trim)}
+.toggle{padding:8px 1px}
+nav{bottom:32px;border-radius:30px;padding:6px;gap:2px;box-shadow:0 8px 26px var(--fog)}
+nav button{border-radius:22px;padding:9px 17px}nav button[aria-pressed=true]{background:var(--navActive);color:white}
+#caption{bottom:9px;left:var(--center);right:auto;display:block;transform:translateX(-50%);font-size:11px;color:var(--caption);letter-spacing:.08em}
+.shadow{background:radial-gradient(ellipse closest-side,var(--contact),transparent 99%)}
+@media(min-width:886px) and (max-width:1140px){:root{--side:317px}aside{right:18px;width:286px;padding:21px}header{left:22px;top:20px;gap:9px}header strong{font-size:33px}header svg{width:38px;height:38px}header small{font-size:10px}}
+@media(max-height:820px){aside{padding:20px 23px;max-height:calc(100% - 30px)}#bodyPoses,#poseLabel{margin-bottom:13px}.toggle{padding:6px 0}#quick{margin:12px 0 10px}#quick button,#bodyPoses button{padding:8px 1px}#show{padding-block:8px}.sep{margin:15px 0 9px}}
+@media(max-height:690px){#caption{display:none}nav{bottom:13px}}
+@media(max-width:885px),(max-height:535px){
+ :root{--side:0px}header{top:16px;left:18px;gap:7px}header strong{font-size:28px;letter-spacing:-1px}header svg{width:31px;height:31px}header small,#caption{display:none}
+ aside{width:min(450px,calc(100% - 22px));padding:16px;right:12px;max-height:calc(100% - 100px)}
+ #open{border:1px solid var(--trim);font-size:13px;border-radius:24px;top:13px;padding:8px 16px}
+ nav{bottom:14px;padding:5px}nav button{padding:9px 13px}
+ body:not(.test) #stage{top:46px}
+ body.test #stage{top:0}
+}
+@media(max-width:885px) and (min-height:536px){
+ aside.on{max-height:42vh;max-height:42dvh;width:min(490px,calc(100% - 20px));padding:14px 17px;gap:7px}
+ body:has(aside.on) #field{height:100%;width:auto}
+ #bodyPoses,#quick{margin:0 0 3px;gap:5px}#quick button,#bodyPoses button{padding:7px 1px}#show{margin:0}
+ .toggle{padding:3px 0}.sep{display:none}
+}
+@media(max-width:410px){nav button{font-size:12px;padding:9px}nav b{margin:0 3px}nav{gap:0}}
+@media(max-height:535px){header{display:none}body:not(.test) #stage{top:0}aside{width:265px}nav{bottom:7px}}
+body.test #caption,body.test header{display:none}
+
+/* Ground lines use the rendered contact point, including after resizing and orbiting. */
+#ambient::before,#ambient::after{content:"";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:240%;height:175%;border-radius:50%;border:1px solid var(--track);opacity:.52;pointer-events:none}
+#ambient::after{width:220%;height:149%;border-style:dotted;opacity:.44}
+body:not(.ground) #ambient::after,body:not(.ground) #ambient::before{display:none}
+body.night select{color-scheme:dark}
+body:not(.ground) #field{opacity:.68}
+@media(max-width:885px) and (min-height:536px){body:has(aside.on) #stage{top:43px}}
+@media(prefers-reduced-motion:reduce){button,select,input{transition:none}}
+
+/* Periwinkle, twilight pink and faceted crystal. */
+:root{--fg:#342f66;--accent:#6659be;--focus:#5946a8;--seal:#7160cc;--caption:#645c8e;--dim:#776fa0;--glass:#fdfbffde;--glaze:#f9f7ff;--line:#b5b3e76e;--control:#ecebfc;--hi:#fff;--trim:#b4aae880;--fog:#52339b1a;--contact:#7063ac7f;--active:linear-gradient(118deg,#5e67c6,#8562d4 66%,#b076c5);--navActive:#433a7f;--orbit:#7c72ce;--starlight:#ffffff}
+body.night{--fg:#efefff;--accent:#8b81ed;--focus:#e5e0ff;--seal:#b6a4ff;--caption:#ccc8ed;--dim:#aaa6dc;--glass:#211f48dd;--glaze:#181637;--line:#b4aff24a;--control:#37366c;--hi:#444175;--trim:#a6a1f053;--fog:#07052340;--contact:#0c093a95;--active:linear-gradient(118deg,#526ac0,#8065c5,#aa6ebc);--navActive:#6853b8;--orbit:#b1b6ff;--starlight:#ffffff}
+body{background:#d9ddff}
+#back{background:radial-gradient(ellipse 52% 66% at var(--center) 50%,#fffdfffa 20%,#fffeff8f 53%,transparent 90%),radial-gradient(ellipse 57% 71% at 3% 62%,#c8e7ff 5%,transparent 92%),radial-gradient(ellipse 70% 60% at 74% 63%,#ffe5fa,transparent 83%),linear-gradient(151deg,#c6d0ff,#e6e3ff 42%,#f3e5fc 73%,#d7d2fc)}
+body.night #back{background:radial-gradient(ellipse 52% 60% at var(--center) 53%,#56529a 4%,#343272aa 63%,transparent),radial-gradient(ellipse 54% 65% at 75% 60%,#6b3f8f,#20173900 90%),linear-gradient(132deg,#101432,#1b214f 45%,#251941 83%,#181633)}
+#sky{opacity:.9}
+#sky i.flare{background:var(--orbit);transform:scale(.87)}
+.night #sky i.flare{background:#dacdff}
+#field{color:var(--orbit);height:104%}
+#back:after{content:'';position:absolute;inset:auto 0 0;height:20vh;background:linear-gradient(to bottom,transparent,#efeeffb0);pointer-events:none}
+body.night #back:after{background:linear-gradient(to bottom,transparent,#15113773)}
+header strong{font-style:normal;letter-spacing:-.047em}
+aside{border-radius:24px;border-color:#ffffffb0;box-shadow:0 14px 47px var(--fog),inset 0 0 0 1px #ffffff4d}
+aside:before{content:"";position:absolute;top:0;left:12%;right:12%;height:2px;background:linear-gradient(90deg,transparent,#acbaff,#dab4ff,#ffbbdb,transparent)}
+button,select{border-radius:11px}
+.sep{background:linear-gradient(90deg,#a7c7f4,transparent 45% 55%,#eeb9e8)}
+.sep:before{background:linear-gradient(135deg,#787bea,#d06ada)}
+nav{border-color:#ffffffa8}
+.night nav,.night aside{border-color:var(--trim)}
+
+#ambient{--track:var(--orbit)}
+#ambient::after{border-style:solid;border-color:var(--starlight);height:150%;opacity:.85}
+@media(max-aspect-ratio:4/5){body #stage #field{height:min(98%,162vw)}}
+
+</style></head>
+<body>
+<div id="back"></div>
+<main id="stage" aria-label="Gemini的三维全身模型">
+<div id="sky"></div><div id="ambient" class="shadow"></div><div id="soleL" class="shadow"></div><div id="soleR" class="shadow"></div>
+<svg id="field" viewBox="-500 -500 1000 1000" fill="none" aria-hidden="true">
+<defs>
+ <linearGradient id="spectral" x1=".07" y1=".13" x2=".93" y2=".81"><stop stop-color="#759de9"/><stop offset=".3" stop-color="#94c4fb"/><stop offset=".52" stop-color="#a998e2"/><stop offset=".83" stop-color="#e6a2d9"/><stop offset="1" stop-color="#bd7dc7"/></linearGradient>
+ <linearGradient id="iridescent" x1="0" y1="0" x2=".76" y2="1"><stop stop-color="white"/><stop offset=".38" stop-color="#acc2ff"/><stop offset=".62" stop-color="#8e78e7"/><stop offset="1" stop-color="#f799e9"/></linearGradient>
+ <linearGradient id="fade-up" x1="0" y1="0" x2="0" y2="1"><stop stop-color="white" stop-opacity="0"/><stop offset=".65" stop-color="white" stop-opacity=".85"/><stop offset="1" stop-color="white" stop-opacity=".27"/></linearGradient>
+ <mask id="gridFade" x="-1600" y="228" width="3200" height="363" maskUnits="userSpaceOnUse"><rect x="-1590" y="230" width="3180" height="355" fill="url(#fade-up)"/></mask>
+ <g id="facet">
+  <path d="M0-30L7-7 25 0 7 7 0 30-7 7-25 0-7-7Z" fill="url(#iridescent)" stroke="#fff9f4" stroke-width="1.7"/>
+  <path d="M-7-7 0-30 0 0-25 0Z" fill="#fff" fill-opacity=".84"/>
+  <path d="M0-30L7-7 0 0Z M0 0L7 7 0 30Z" fill="#7356cb" fill-opacity=".78"/>
+  <path d="M0 0L7-7 25 0Z" fill="#f8d5fb"/><path d="M0 0L7 7 25 0Z" fill="#e88cda"/>
+ </g>
+ <path id="spark" d="M0-19Q2-2 15 0Q2 2 0 19Q-2 2-15 0Q-2-2 0-19Z" fill="currentColor"/>
+ <g id="lens"><circle r="3.8" fill="white"/><circle r="8.5" stroke="currentColor" stroke-opacity=".47"/></g>
+ <g id="hanger">
+  <path d="M0-513V-68M0 -28V103" stroke="currentColor" stroke-dasharray="2 5" stroke-opacity=".56"/>
+  <path d="M0 -77V-19 M0 63V97" stroke="currentColor" stroke-width=".87" opacity=".6"/>
+  <use href="#facet" transform="translate(0 -47) scale(.81)"/>
+  <use href="#spark" transform="translate(0 2) scale(.47)" opacity=".53"/>
+  <use href="#facet" transform="translate(0 109) scale(.48)"/>
+  <circle cy="137" r="3.2" fill="#ecc292"/>
+ </g>
+</defs>
+<g mask="url(#gridFade)" stroke="currentColor" opacity=".28" stroke-width="1.07">
+ <path d="M-161.9 226L-1760 608"/><path d="M-151.8 226L-1650 608"/><path d="M-141.7 226L-1540 608"/><path d="M-131.6 226L-1430 608"/><path d="M-121.4 226L-1320 608"/><path d="M-111.3 226L-1210 608"/><path d="M-101.2 226L-1100 608"/><path d="M-91.1 226L-990 608"/><path d="M-81.0 226L-880 608"/><path d="M-70.8 226L-770 608"/><path d="M-60.7 226L-660 608"/><path d="M-50.6 226L-550 608"/><path d="M-40.5 226L-440 608"/><path d="M-30.4 226L-330 608"/><path d="M-20.2 226L-220 608"/><path d="M-10.1 226L-110 608"/><path d="M0.0 226L0 608"/><path d="M10.1 226L110 608"/><path d="M20.2 226L220 608"/><path d="M30.4 226L330 608"/><path d="M40.5 226L440 608"/><path d="M50.6 226L550 608"/><path d="M60.7 226L660 608"/><path d="M70.8 226L770 608"/><path d="M81.0 226L880 608"/><path d="M91.1 226L990 608"/><path d="M101.2 226L1100 608"/><path d="M111.3 226L1210 608"/><path d="M121.4 226L1320 608"/><path d="M131.6 226L1430 608"/><path d="M141.7 226L1540 608"/><path d="M151.8 226L1650 608"/><path d="M161.9 226L1760 608"/><path d="M-1570 245H1570"/><path d="M-1570 251H1570"/><path d="M-1570 259H1570"/><path d="M-1570 269H1570"/><path d="M-1570 282H1570"/><path d="M-1570 299H1570"/><path d="M-1570 321H1570"/><path d="M-1570 349H1570"/><path d="M-1570 386H1570"/><path d="M-1570 435H1570"/><path d="M-1570 501H1570"/><path d="M-1570 590H1570"/>
+</g>
+<g stroke="currentColor" opacity=".38">
+ <path d="M-124 -382Q-326 -319 -363 -97 M362 -29Q352 -298 128 -381" stroke-width="1.4"/>
+ <circle r="354" cy="-38" stroke-dasharray="2 8" stroke-width="1.1"/>
+ <circle r="334" cy="-38" stroke-opacity=".59"/>
+ <path d="M-407 -38H-317M317 -38H407M-325 -41V-35M325 -41V-35"/>
+</g>
+<g transform="rotate(-23)" stroke-width="1.5">
+ <ellipse cx="0" cy="17" rx="468" ry="179" stroke="url(#spectral)" opacity=".79"/>
+ <path d="M-472 -8A475 186 0 0 0 194 187M472 40A475 186 0 0 0 -180 -155" stroke="white" opacity=".87"/>
+ <circle cx="-452" cy="-28" r="5" fill="#8c9cef"/><circle cx="410" cy="103" r="4" fill="#efb0e2"/>
+</g>
+<g stroke-width="1.3">
+ <path d="M-416 -173L-315 -210 -263 -314 -195 -271 -153 -365 M177 252L273 217 362 239 417 156" stroke="url(#spectral)" opacity=".73"/>
+ <path d="M-218 200L-265 249 -355 256 -426 177M205 -285L292 -322 364 -258" stroke="currentColor" opacity=".29"/>
+ <g opacity=".94"><use href="#lens" x="-315" y="-210"/><use href="#lens" x="-263" y="-314"/><use href="#lens" x="-153" y="-365"/><use href="#lens" x="362" y="239"/><use href="#lens" x="417" y="156"/><use href="#lens" x="-355" y="256"/><use href="#lens" x="205" y="-285"/></g>
+ <use href="#facet" transform="translate(-195 -271) rotate(-6) scale(.87)"/><use href="#facet" transform="translate(273 217) scale(.98)"/><use href="#facet" transform="translate(-265 249) scale(.63)"/>
+</g>
+<g opacity=".76">
+ <use href="#hanger" transform="translate(-371 4)"/>
+ <use href="#hanger" transform="translate(292 -275) scale(1.15)"/>
+ <use href="#hanger" transform="translate(355 -184) scale(.54)"/>
+</g>
+<g opacity=".66">
+ <use href="#spark" transform="translate(-290 -100)"/><use href="#spark" transform="translate(-258 -127) scale(.48)" color="#f38dcd"/>
+ <use href="#spark" transform="translate(347 90) scale(.87)"/><use href="#spark" transform="translate(269 -38) scale(.64)" color="#f1aade"/>
+ <use href="#spark" transform="translate(173 -355) scale(.46)"/><use href="#spark" transform="translate(-426 177) scale(.8)"/>
+</g>
+</svg>
+
+</main>
+<header><svg viewBox="-32 -32 64 64" fill="none" aria-label="双星晶坠">
+<defs>
+<linearGradient id="mauve" x1="0" y1=".2" x2=".9" y2="1"><stop stop-color="#b1e4ff"/><stop offset=".49" stop-color="#8172eb"/><stop offset="1" stop-color="#ed88dc"/></linearGradient>
+<linearGradient id="aqua" x1="0" y1="0" x2=".4" y2="1"><stop stop-color="#fffefa"/><stop offset=".95" stop-color="#93cfff"/></linearGradient>
+</defs>
+<g transform="translate(-4 -1)">
+<path d="M0-29L8-8 25 0 8 8 0 29-8 8-25 0-8-8Z" fill="url(#mauve)" stroke="#ffecbe" stroke-width="2.9"/>
+<path d="M0-29L8-8 0 0-8-8Z" fill="url(#aqua)"/><path d="M0-29L8-8 0 0Z" fill="#8678ea"/>
+<path d="M0 0L8-8 25 0Z" fill="#ffe7ff"/><path d="M0 0L8 8 25 0Z" fill="#d269c5"/>
+<path d="M0 0L8 8 0 29Z" fill="#5844ac"/><path d="M0 0L-8 8 0 29Z" fill="#ad74dd"/>
+<path d="M0 0L-8 8-25 0Z" fill="#6653b7"/><path d="M0 0L-8-8-25 0Z" fill="#909afa"/>
+<path d="M0-29L8-8 25 0 8 8 0 29-8 8-25 0-8-8Z" stroke="#574691" stroke-width=".9"/>
+</g>
+<path d="M20-30Q21-20 29-19Q21-18 20-9Q19-18 11-19Q19-20 20-30" fill="#df7ec4" stroke="white"/>
+<path d="M-22 9Q-21 17 -15 18Q-21 19 -22 26Q-23 19 -29 18Q-23 17 -22 9" fill="#6a82df" stroke="white"/>
+</svg>
+<div><strong>Gemini</strong><small>角色图鉴　/　3D</small></div></header>
+<button id="open" aria-expanded="false" aria-controls="panel">姿态</button>
+<aside id="panel">
+<h2 id="poseLabel"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="4" r="2.1"/><path d="M4 7l8 3 8-3m-8 3v5m-5 7 5-7 5 7"/></svg>身体姿态<span>POSE</span></h2>
+<div id="bodyPoses"></div>
+<h2><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14q3.5 4.6 7 0M9 9v1M15 9v1"/></svg>面部表情<span>EXPRESSION</span></h2>
+<div id="quick"></div><select id="picker" aria-label="全部表情与口型"></select><button id="show" aria-pressed="false">▷　自动演示</button>
+<div class="sep"></div>
+<label class="toggle">呼吸、眨眼与耳尾摆动<input id="alive" type="checkbox" checked></label>
+<label class="toggle">视线跟随镜头<input id="follow" type="checkbox" checked></label>
+<label class="toggle">深色背景<input id="dark" type="checkbox"></label>
+<div class="study"><label hidden>发型视角<select id="inspectHair"><option value="custom">选择细节</option><option value="front">正面刘海</option><option value="part">头顶分缝</option><option value="temple">侧髻与猫耳</option><option value="band">背部编发</option><option value="neck">脸侧垂发</option><option value="locks">背面全貌</option><option value="arches">外层卷发</option></select></label>
+<label hidden>刘海分层<select id="groom"><option value="3">全部发束</option><option value="2">叠加主束</option><option value="1">仅衬发</option><option value="0">隐藏刘海</option></select></label></div></aside>
+<nav aria-label="构图"><button data-cam="full">全身</button><button data-cam="torso">半身</button><button data-cam="face">肖像</button><button data-cam="boots">鞋履</button><b></b><button id="spin" aria-label="环绕旋转" aria-pressed="false" title="环绕旋转"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.72" stroke-linecap="round" stroke-linejoin="round"><path d="M15 7l-4 3m4-3-3-3M14 7C6 6 2 9 2 12s4 5 10 5 10-2 10-5c0-1.3-1.1-2.5-2.5-3.3"/><path d="m9 14-3 2 2 4"/></svg></button><button id="reset" aria-label="回到正面" title="回到正面"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4v6h6M4 9a8.6 8.6 0 1 1 .2 7"/></svg></button></nav>
+<div id="caption">拖动旋转　·　滚轮缩放　·　右键平移</div>
+<div id="loading">正在载入Gemini的全身模型…</div>
+<script>
+if(location.search.includes('test'))document.body.classList.add('test')
+let seed=13113;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
+for(let i=0;i<88;i++){
+ let a=document.createElement('i'),f=(i%9===0),d=f?5+rand()*10:1+rand()**2*3.6;
+ a.className=f?'flare':'';a.style.cssText='width:'+d+'px;height:'+d+'px;left:'+(rand()*117)+'%;top:'+(rand()*100)+'%;opacity:'+(.25+rand()*.74);
+ document.getElementById('sky').appendChild(a)
+}
+</script>

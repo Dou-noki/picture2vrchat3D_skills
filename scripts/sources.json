@@ -1,0 +1,32 @@
+{
+  "GPT": {
+    "01_模型/GPT_全身.blend": "e133c2971781ba832221e40701f04dda1d657385b7c72e1f86fbd44f54676536",
+    "01_模型/GPT_全身.glb": "cfa97f9565eb523b7cd1dab1670e1aaa5c768383864062259b49ec184c7ca18b",
+    "互动预览.html": "7fc59baaf203e71988b2a92af279207a0cb22c066ffbdcd6e46f6dab5c0d2625",
+    "02_贴图/网页材质/Face_Effect_Clipping.png": "febf8f5613cc39800bb644bad7d6f93356958883d03a715ff810eed78836d7e4",
+    "02_贴图/网页材质/Face_EmissionMask.png": "4bb4f9a36e41bfe9fbd43ead53e7c158856cc8482182edc9bdf1eeab5cb4dbc1",
+    "02_贴图/网页材质/Hair_Clipping.png": "ec9463a437b9795a7b5dc795232be0c20f7f4bd328f7f784ca90f05e49165dc0",
+    "02_贴图/网页材质/Hair_Matcap.png": "db115e8400ca5639fbbdc8b35cd581098ab523cc217babd24b80bfe30e7e2e9c",
+    "02_贴图/网页材质/Hair_MatcapMask.png": "af4232202c6607bfc98d3a8b722fbf3bdce386bc2cc353f1abafe18d8de18a99"
+  },
+  "Claude": {
+    "01_模型/Claude_全身.blend": "bcb5a6afcc35f813c014ce6b27112d9c31c69f77d094e11fdf095f849bb21afa",
+    "01_模型/Claude_全身.glb": "6e787f4699ef2c6911a2044c8a267eb9172e8f9025301741ec600c30f035e94c",
+    "互动预览.html": "bbe94beef6d9d86728e6c28ff02309c8075795fa9b918956d545499a54e07e1a",
+    "02_贴图/网页材质/Face_Effect_Clipping.png": "febf8f5613cc39800bb644bad7d6f93356958883d03a715ff810eed78836d7e4",
+    "02_贴图/网页材质/Face_EmissionMask.png": "4bb4f9a36e41bfe9fbd43ead53e7c158856cc8482182edc9bdf1eeab5cb4dbc1",
+    "02_贴图/网页材质/Hair_Clipping.png": "ec9463a437b9795a7b5dc795232be0c20f7f4bd328f7f784ca90f05e49165dc0",
+    "02_贴图/网页材质/Hair_Matcap.png": "db115e8400ca5639fbbdc8b35cd581098ab523cc217babd24b80bfe30e7e2e9c",
+    "02_贴图/网页材质/Hair_MatcapMask.png": "af4232202c6607bfc98d3a8b722fbf3bdce386bc2cc353f1abafe18d8de18a99"
+  },
+  "Gemini": {
+    "01_模型/Gemini_全身.blend": "c59da417820e82356a2ae1a876d5674290973b452f5bfb5a1eef5f1af336489f",
+    "01_模型/Gemini_全身.glb": "05d44a700d8d9aa9c5fcaedc7a430dee74ca0cefe14ee8224ba2dbba8bbec0e4",
+    "互动预览.html": "1531e4abceabcc96cd7533f24c4ea348b18c32bbccf1138bda6a895e119874b9",
+    "02_贴图/网页材质/Face_Effect_Clipping.png": "febf8f5613cc39800bb644bad7d6f93356958883d03a715ff810eed78836d7e4",
+    "02_贴图/网页材质/Face_EmissionMask.png": "4bb4f9a36e41bfe9fbd43ead53e7c158856cc8482182edc9bdf1eeab5cb4dbc1",
+    "02_贴图/网页材质/Hair_Clipping.png": "ec9463a437b9795a7b5dc795232be0c20f7f4bd328f7f784ca90f05e49165dc0",
+    "02_贴图/网页材质/Hair_Matcap.png": "db115e8400ca5639fbbdc8b35cd581098ab523cc217babd24b80bfe30e7e2e9c",
+    "02_贴图/网页材质/Hair_MatcapMask.png": "af4232202c6607bfc98d3a8b722fbf3bdce386bc2cc353f1abafe18d8de18a99"
+  }
+}

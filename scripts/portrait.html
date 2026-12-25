@@ -1,0 +1,53 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>面部与眼睛 · 三维造型对照</title>
+<style>
+*{box-sizing:border-box}body{--ink:#88401c;--soft:#eadacb;--wash:#fff5e6;margin:0;background:linear-gradient(135deg,var(--wash),#fffdfb 68%);color:#30283b;font:15px/1.6 "Microsoft YaHei",sans-serif;min-height:100vh}
+main{width:min(1220px,94%);margin:auto;padding:29px 0 38px}header,.bar,.switch,.index,nav,aside,.head{display:flex;align-items:center;flex-wrap:wrap;gap:12px}.bar,header,.head{justify-content:space-between}
+h1,h2,p,figure{margin:0}h1{font:600 clamp(25px,3vw,38px)/1.6 "Songti SC",SimSun,serif;letter-spacing:.05em}
+h1 small{font:italic 23px Georgia;color:var(--ink)}.mark{font:600 12px/2.1 Georgia,serif;color:var(--ink);letter-spacing:.18em;text-transform:uppercase}
+button,a,select{color:inherit;font:inherit;cursor:pointer}button,select{background:transparent;border:none;border-radius:21px;padding:5px 15px}button[aria-pressed=true]{background:var(--ink);color:white}button:hover,select,button:focus-visible{box-shadow:inset 0 0 0 1px var(--soft)}
+.index{font:italic 23px Georgia;gap:2px}.index button{padding:8px 19px}.bar{border-top:1px solid var(--soft);margin:16px 0 13px;padding-top:13px}
+nav{gap:3px;font-size:14px}.head{margin:8px 0;color:var(--ink);font-weight:600;font-size:14px}
+.review{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+img{display:block;width:100%;height:auto;border-radius:12px}figure a{display:block}
+a{color:var(--ink);text-underline-offset:5px;text-decoration-color:color-mix(in srgb,var(--ink) 36%,transparent)}
+a:hover{text-decoration-color:currentColor}
+section{border-top:1px solid var(--soft);margin-top:20px;padding-top:17px;display:grid;grid-template-columns:1fr 1fr;gap:26px}section p{line-height:1.8;font-size:14px;margin-top:6px}
+h2{font:600 20px/1.5 SimSun,serif}aside{font-size:14px;gap:16px;margin-top:11px}.muted{font-size:13px;color:#716775}
+#overlay{position:relative;max-width:780px;margin:0 auto}#overlay img:nth-child(2){position:absolute;inset:0;clip-path:inset(0 50% 0 0)}
+#overlay i{position:absolute;left:50%;top:0;height:100%;width:2px;background:white;box-shadow:0 0 3px #2120369c}
+#overlay input{position:absolute;top:0;left:0;margin:0;width:100%;height:100%;opacity:0;cursor:ew-resize}
+[hidden]{display:none!important}
+@media(max-width:760px){main{padding-top:15px;width:92%}.index{font-size:20px}.bar{margin:8px 0;padding-top:9px}nav button{font-size:14px;padding:5px 10px}.review,section{grid-template-columns:1fr;gap:12px}section{gap:24px}h1 small{display:none}select{font-size:13px}}
+</style></head><body><main>
+<header><div><div class="mark">✦ &nbsp; portrait study &nbsp; / &nbsp; 3D</div><h1>面部与眼睛 <small id="who"></small></h1></div><div class="index" id="cases"></div></header>
+<div class="bar"><nav aria-label="神态和角度" id="looks"></nav><select aria-label="对照方式" id="mode"><option value="pair">并排看</option><option value="wipe">拖动对照线</option></select></div>
+<div id="pair" class="review"><figure><div class="head"><span id="label0"></span><a id="art">查看设计稿 ↗</a></div><a id="left"><img alt="定稿参考"></a></figure><figure><div class="head"><span id="label1"></span><span class="muted">点击图片看原尺寸</span></div><a id="right"><img alt="当前模型实拍"></a></figure></div>
+<div id="wide" hidden><div class="head"><span id="label2"></span><span id="label3"></span></div><div id="overlay"><img alt="当前模型"><img alt="定稿参考"><i></i><input type="range" min="0" max="100" value="50" aria-label="左右对照位置"></div></div>
+<section><div><h2>观察要点</h2><p id="observe"></p><p class="muted">两侧使用相同的镜头和表情指令。眨眼、转头和视线跟随需要一起检查。网页背景与裁切可能有细微差别。</p></div><div><h2>查看三维源文件</h2><p id="stats"></p><aside><a id="atlas">三维形态与 UV ↗</a><a id="blend">头部工程 .blend</a><a id="meta">分区与尺寸 .json</a><a id="glb">全身模型 .glb</a></aside><p class="muted">Blender 中选中 Body，按 Study. 顶点组定位分区。在形态键中把单项权重从 0 调到 1。网页材质需配合预览器查看。</p></div></section>
+</main>
+<script>
+const entries=/*ENTRIES*/[]
+const $=s=>document.querySelector(s)
+const views={eyes:'双眼',front:'正脸',welcome:'浅笑',shy:'害羞',wink:'单眼眨眼',closed:'闭眼',tilt:'侧转',profile:'侧脸'}
+let role=0,key='eyes'
+function add(dest,items,fn){for(const [k,label] of Object.entries(items)){const b=document.createElement('button');b.textContent=label;b.dataset.key=k;b.onclick=()=>{fn(k);show()};$(dest).appendChild(b)}}
+add('#cases',entries.map(c=>c.case),v=>role=+v);add('#looks',views,v=>key=v)
+function show(){
+ const e=entries[role],a=e.before+key+'.jpg',b=e.after+key+'.jpg',p=e.study
+ const [ink,soft,wash]=({GPT:['#624f80','#dcd2e7','#f0eaf9'],Claude:['#824125','#e7d3c2','#fff1df'],Gemini:['#5647a0','#d2ceff','#edf1ff']})[e.case]
+ document.body.style.cssText='--ink:'+ink+';--soft:'+soft+';--wash:'+wash
+ for(const el of document.querySelectorAll('button'))el.setAttribute('aria-pressed',String(el.dataset.key===(el.parentElement.id==='cases'?String(role):key)))
+ $('#who').textContent=' / '+e.name
+ $('#label2').textContent=$('#label0').textContent=e.case+' · 原版参考'
+ $('#label3').textContent=$('#label1').textContent=e.name+(e.case===e.name?' · 重建实拍':' · 新角色实拍')
+ $('#left').href=$('#left img').src=$('#overlay img:nth-child(2)').src=a
+ $('#right').href=$('#right img').src=$('#overlay img').src=b
+ $('#atlas').href=e.before+'uv.html';$('#art').href=e.art;$('#blend').href=e.native+'.blend';$('#meta').href=e.native+'.json';$('#glb').href=e.model
+ $('#observe').textContent=[p.iris,p.contour,p.expression].join(' ')
+ $('#stats').textContent=e.case+' 的头部源文件包含 '+e.meshes+' 个网格、'+e.vertices.toLocaleString()+' 个面部顶点、'+e.keys+' 个表情形态键及 '+e.images+' 张内嵌贴图。面部主贴图为 '+e.atlas+' × '+e.atlas+'。'
+ $('#pair').hidden=$('#mode').value!=='pair';$('#wide').hidden=!$('#pair').hidden
+}
+$('#mode').onchange=show
+$('#overlay input').oninput=e=>{const k=e.target.value;$('#overlay i').style.left=k+'%';$('#overlay img:nth-child(2)').style.clipPath='inset(0 '+(100-k)+'% 0 0)'}
+show()
+</script></body></html>

@@ -1,0 +1,256 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GPT · 角色图鉴</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{font:14px/1.4 "Segoe UI","Microsoft YaHei UI",sans-serif;color:#2e3c65;--focus:#415bc0;--accent:#5369d7;--dim:#6d79a2;--glass:rgba(249,251,255,.86);--line:rgba(91,114,177,.16);--control:#e8eefb;--hi:white;--fg:#394875;--side:326px}
+body{margin:0;overflow:hidden;color:var(--fg);background:#d6e3ff}
+body.night{--glass:#222c50df;--line:#8caaf638;--control:#34406b;--accent:#657deb;--focus:#f4f7ff;--hi:#3e4d79;--dim:#b5bfeb;--fg:#eaeeff}
+#back{position:fixed;inset:0;background:radial-gradient(ellipse at 35% 66%,#f9f6ff 0%,#dce5ff 34%,#bbc9f4 65%,#98abe9 106%)}
+body.night #back{background:radial-gradient(ellipse at 38% 75%,#495991 0%,#26325f 45%,#101938 86%,#0d1335)}
+#stage{position:fixed;inset:0 var(--side) 0 0;isolation:isolate}
+body.ground:not(.test) #stage{bottom:66px}
+@media(max-height:675px){body.ground:not(.test) #stage{bottom:58px}}
+@media(max-width:885px) and (min-height:536px){body.ground:has(aside.on):not(.test) #stage{bottom:min(276px,45vh)}}
+#field{position:absolute;width:107vh;height:107vh;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:-1;overflow:visible}
+#sky{position:absolute;inset:0;pointer-events:none;z-index:-2;overflow:visible;opacity:.82}
+#sky i{display:block;position:absolute;border-radius:50%;background:white;box-shadow:0 0 11px 1px #fff8}
+#sky i.flare{clip-path:polygon(50% 0,61% 37%,93% 50%,61% 61%,50% 100%,38% 62%,6% 50%,38% 38%)}
+.night #field{opacity:.7}
+canvas{display:block;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+#loading{position:fixed;top:47%;text-align:center;left:0;right:var(--side);font-weight:600;color:var(--fg);letter-spacing:2px;pointer-events:none}
+header{position:fixed;left:34px;top:29px;display:flex;align-items:center;gap:12px;pointer-events:none;color:var(--fg)}
+header strong{font:italic 600 37px/1 Georgia,serif;letter-spacing:-1.5px}
+header small{border-left:1px solid #7284b876;padding-left:16px;font-size:13px;letter-spacing:2px;margin:5px 0 0 4px;font-weight:500}
+button,select{font:inherit;color:inherit;border:0;border-radius:11px;background:none;padding:10px 14px;cursor:pointer;transition:background .18s,color .18s,box-shadow .18s;touch-action:manipulation}
+button:hover,select:hover{background:var(--hi);color:var(--focus)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #86aaff}
+button[aria-pressed=true],#quick button[aria-pressed=true]{color:white;background:var(--accent);box-shadow:0 3px 9px #304b981f,inset 0 1px #ffffff38}
+aside,nav{background:var(--glass);backdrop-filter:blur(18px);box-shadow:0px 13px 42px #354e9622,inset 0 1px #ffffff3b;border:1px solid #ffffff80}
+.night aside,.night nav{border-color:var(--line)}
+aside{position:fixed;right:32px;top:50%;transform:translateY(-50%);width:288px;padding:24px;border-radius:24px;max-height:calc(100% - 32px);overflow:auto;scrollbar-width:thin}
+h2{font-size:17px;color:var(--fg);margin:0;letter-spacing:.04em;font-weight:650;display:flex;align-items:center;gap:8px}
+h2 svg{color:var(--accent)}
+h2 span{margin-left:auto;font:600 10.5px "Segoe UI",sans-serif;color:var(--dim);letter-spacing:.14em}
+#quick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:20px 0 13px}
+#quick button{padding:11px 3px;white-space:nowrap;background:var(--control);font-size:13px;font-weight:500}
+#quick button:hover{background:var(--hi);box-shadow:inset 0 0 0 1px #768ee281}
+select{background:var(--hi);border:1px solid var(--line);width:100%;padding:10px 9px;outline-offset:0;font-size:13px}
+#show{width:100%;margin:10px 0 0;display:flex;gap:8px;align-items:center;justify-content:center;color:var(--focus);font-size:13px;font-weight:600;background:transparent;border:1px solid #7084d785}
+#show:hover{background:var(--hi)}
+#show[aria-pressed=true]{background:var(--accent);color:#fff}
+.sep{height:1px;background:var(--line);margin:21px 0 11px}
+.toggle{display:flex;align-items:center;width:100%;padding:10px 1px;justify-content:space-between;font-size:13px;cursor:pointer}
+.toggle:last-child{padding-bottom:0}
+input[type=checkbox]{appearance:none;width:34px;height:20px;padding:3px;margin:0;background:#97a2c27a;border-radius:15px;cursor:pointer;transition:.17s}
+input:checked{background:var(--accent)}input:before{content:"";display:block;border-radius:100%;background:white;width:14px;height:14px;box-shadow:0 1px 3px #18245135;transition:.17s}
+input:checked:before{transform:translateX(14px)}
+#caption{position:fixed;bottom:36px;right:32px;width:288px;text-align:center;font-size:12px;letter-spacing:.02em;color:var(--fg);opacity:.87;pointer-events:none}
+@media(max-height:630px){#caption{display:none}}
+nav{position:fixed;left:calc((100% - var(--side))/2);transform:translateX(-50%);bottom:26px;white-space:nowrap;display:flex;gap:3px;padding:5px;border-radius:18px;align-items:center}
+nav button{font-weight:500;font-size:13px;padding:10px 15px}nav b{width:1px;height:20px;background:var(--line);margin:0 5px}
+#reset{padding-inline:11px;display:flex;align-items:center;justify-content:center}
+#open{display:none}
+@media(max-width:1250px){#caption{display:none}header{top:18px;left:18px}header small{display:none}aside{right:22px}}
+@media(max-width:885px),(max-height:535px){
+:root{--side:0px}#open{display:block;position:fixed;right:14px;top:15px;z-index:4;background:var(--glass);color:var(--focus);font-weight:600}
+header strong{font-size:26px}header svg{width:28px;height:28px}header{gap:8px}
+aside{display:none;right:12px;max-height:calc(100% - 140px);top:66px;transform:none}
+aside.on{display:block}nav{bottom:15px}nav button{padding-inline:12px}#back{background-position:center center}
+}
+@media(max-width:885px) and (min-height:536px){
+ aside.on{display:grid;grid-template-columns:1fr 1fr;gap:8px;top:auto;bottom:12px;left:50%;right:auto;transform:translateX(-50%);width:min(460px,calc(100% - 22px));padding:15px;border-radius:20px;max-height:42vh}
+ aside h2,aside .sep{display:none}
+ #quick{grid-column:span 2;gap:6px;margin:0 0 2px}
+ #quick button{padding:8px 2px}#show{margin:0}
+ .toggle,.toggle:last-child{padding:4px 1px;font-size:12px}aside label:nth-last-child(1){grid-column:span 2}
+ body:has(aside.on) nav,body:has(aside.on) #caption{display:none}
+ body:has(aside.on) #stage{bottom:min(294px,45vh)}
+ body:has(aside.on) #field{height:65vh;width:65vh}
+}
+@media(max-width:380px) and (min-height:536px){#show{padding-inline:6px}.toggle,.toggle:last-child{letter-spacing:-.4px}}
+body.test #stage{right:0}body.test #back{background-position:50% 50%}body.test aside,body.test header,body.test nav,body.test #caption,body.test #open{display:none}
+#poseLabel{margin-bottom:15px}#bodyPoses{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:21px}
+#bodyPoses button{background:var(--control);padding:10px 2px;font-size:13px}
+#bodyPoses button:hover{box-shadow:inset 0 0 0 1px #667ae87f}
+#bodyPoses button[aria-pressed=true]{background:var(--accent);color:white}
+#quick{margin-top:14px}#caption{bottom:14px}
+.ground .shadow{display:block}.shadow{display:none;position:absolute;pointer-events:none;z-index:-1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(ellipse closest-side,#4550928f,#5863bc47 44%,#596dcb00 99%)}
+.night .shadow{background:radial-gradient(ellipse closest-side,#090d32d0,transparent 99%)}
+@media(max-height:790px){#caption{display:none}aside{padding:19px 22px}.toggle{padding:7px 0}.sep{margin-top:12px}}
+@media(max-width:885px) and (min-height:536px){#bodyPoses{grid-column:1/-1;margin:0;grid-template-columns:repeat(3,1fr);gap:5px}#bodyPoses button{padding:7px 0}#quick{display:none}body:has(aside.on) #stage{bottom:min(276px,45vh)}}
+@media(max-width:414px){nav button{padding-inline:9px}}
+#groomLabel{grid-column:1/-1;white-space:nowrap}#groomLabel[hidden]{display:none}#groom{width:62%;margin:0}
+/* The character and its interface share one sheet. */
+:root{--side:350px;--center:calc((100% - var(--side))/2);--serif:Georgia,"Times New Roman","Songti SC",serif}
+body.test{--center:50%}
+#stage{isolation:isolate}
+#field{position:absolute;transform:translate(-50%,-50%);height:100%;width:auto;left:50%;top:50%;z-index:-1;overflow:visible;pointer-events:none}
+.night #field{opacity:.85}
+header{left:clamp(24px,2.7vw,54px);top:clamp(23px,3.6vh,48px);color:var(--fg);gap:13px;text-shadow:0 1px 12px var(--glaze)}
+header strong{display:block;font:500 40px/.98 var(--serif);letter-spacing:-1.6px}
+header small{display:block;border:0;margin:8px 0 0;padding-left:2px;font:500 11px/1.2 "Segoe UI","Microsoft YaHei UI",sans-serif;letter-spacing:.27em;color:var(--caption)}
+header svg{display:block;width:48px;height:48px;color:var(--seal);overflow:visible}
+aside,nav{box-shadow:0 12px 45px var(--fog),inset 0 0 0 4px var(--glass),inset 0 0 0 5px var(--trim);border:1px solid var(--trim);backdrop-filter:blur(14px)}
+aside{width:306px;right:clamp(20px,2.55vw,48px);border-radius:20px;padding:26px;max-height:calc(100% - 72px);scrollbar-color:var(--trim) transparent}
+h2{font-size:16px;letter-spacing:.065em}h2 span{font:500 11px var(--serif);letter-spacing:.15em;color:var(--dim)}
+h2 svg{color:var(--seal)}
+button,select{border-radius:8px}
+#quick,#bodyPoses{gap:6px}
+#quick{margin:15px 0 12px}#quick button,#bodyPoses button{font-size:13px;padding:10px 2px}
+#quick button:hover,#bodyPoses button:hover{background:var(--hi);color:var(--focus);box-shadow:inset 0 0 0 1px var(--trim)}
+#bodyPoses button[aria-pressed=true],#quick button[aria-pressed=true],#show[aria-pressed=true],input:checked{background:var(--active);color:white}
+button[aria-pressed=true]{box-shadow:0 2px 6px var(--fog)}
+#show{border:1px solid var(--trim);font-weight:500}
+.sep{position:relative;margin:19px 0 14px;background:linear-gradient(90deg,var(--trim) 43%,transparent 43% 57%,var(--trim) 57%)}
+.sep:before{content:"";position:absolute;top:50%;left:50%;background:var(--seal);width:10px;height:10px;transform:translate(-50%,-50%);clip-path:polygon(50% 0,65% 34%,100% 50%,65% 66%,50% 100%,35% 66%,0% 50%,35% 34%)}
+select{border-color:var(--line);background-color:var(--hi)}
+input[type=checkbox]:not(:checked){background:var(--trim)}
+.toggle{padding:8px 1px}
+nav{bottom:32px;border-radius:30px;padding:6px;gap:2px;box-shadow:0 8px 26px var(--fog)}
+nav button{border-radius:22px;padding:9px 17px}nav button[aria-pressed=true]{background:var(--navActive);color:white}
+#caption{bottom:9px;left:var(--center);right:auto;display:block;transform:translateX(-50%);font-size:11px;color:var(--caption);letter-spacing:.08em}
+.shadow{background:radial-gradient(ellipse closest-side,var(--contact),transparent 99%)}
+@media(min-width:886px) and (max-width:1140px){:root{--side:317px}aside{right:18px;width:286px;padding:21px}header{left:22px;top:20px;gap:9px}header strong{font-size:33px}header svg{width:38px;height:38px}header small{font-size:10px}}
+@media(max-height:820px){aside{padding:20px 23px;max-height:calc(100% - 30px)}#bodyPoses,#poseLabel{margin-bottom:13px}.toggle{padding:6px 0}#quick{margin:12px 0 10px}#quick button,#bodyPoses button{padding:8px 1px}#show{padding-block:8px}.sep{margin:15px 0 9px}}
+@media(max-height:690px){#caption{display:none}nav{bottom:13px}}
+@media(max-width:885px),(max-height:535px){
+ :root{--side:0px}header{top:16px;left:18px;gap:7px}header strong{font-size:28px;letter-spacing:-1px}header svg{width:31px;height:31px}header small,#caption{display:none}
+ aside{width:min(450px,calc(100% - 22px));padding:16px;right:12px;max-height:calc(100% - 100px)}
+ #open{border:1px solid var(--trim);font-size:13px;border-radius:24px;top:13px;padding:8px 16px}
+ nav{bottom:14px;padding:5px}nav button{padding:9px 13px}
+ body:not(.test) #stage{top:46px}
+ body.test #stage{top:0}
+}
+@media(max-width:885px) and (min-height:536px){
+ aside.on{max-height:42vh;max-height:42dvh;width:min(490px,calc(100% - 20px));padding:14px 17px;gap:7px}
+ body:has(aside.on) #field{height:100%;width:auto}
+ #bodyPoses,#quick{margin:0 0 3px;gap:5px}#quick button,#bodyPoses button{padding:7px 1px}#show{margin:0}
+ .toggle{padding:3px 0}.sep{display:none}
+}
+@media(max-width:410px){nav button{font-size:12px;padding:9px}nav b{margin:0 3px}nav{gap:0}}
+@media(max-height:535px){header{display:none}body:not(.test) #stage{top:0}aside{width:265px}nav{bottom:7px}}
+body.test #caption,body.test header{display:none}
+
+/* Ground lines use the rendered contact point, including after resizing and orbiting. */
+#ambient::before,#ambient::after{content:"";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:240%;height:175%;border-radius:50%;border:1px solid var(--track);opacity:.52;pointer-events:none}
+#ambient::after{width:220%;height:149%;border-style:dotted;opacity:.44}
+body:not(.ground) #ambient::after,body:not(.ground) #ambient::before{display:none}
+body.night select{color-scheme:dark}
+body:not(.ground) #field{opacity:.68}
+@media(max-width:885px) and (min-height:536px){body:has(aside.on) #stage{top:43px}}
+@media(prefers-reduced-motion:reduce){button,select,input{transition:none}}
+
+/* Frosted vellum, silver wire and lavender silk. */
+:root{--fg:#473a59;--accent:#756089;--focus:#654976;--seal:#7c628d;--caption:#75647d;--dim:#806e8b;--glass:#fffdffda;--glaze:#ffffffef;--line:#beb0ca8f;--control:#eee8f3;--hi:#fffeff;--trim:#b7a6c480;--fog:#62407d16;--contact:#75628578;--active:linear-gradient(125deg,#8d719e,#705786);--navActive:#534060;--filigree:#806496;--jewel:#997aa9;--paper:#f8f3fa}
+body.night{--fg:#f2effa;--accent:#9578b2;--focus:#e8d8ff;--seal:#dfc7fc;--caption:#d5c3e2;--dim:#d2badd;--glass:#30263fe5;--glaze:#1b142f;--line:#ad91bd55;--control:#453759;--hi:#55486a;--trim:#b9a0cf55;--fog:#1209194f;--contact:#140c3390;--active:linear-gradient(120deg,#9377ac,#8063a0);--navActive:#735b8f;--filigree:#cfb4eb;--jewel:#eac9fc;--paper:#342750}
+body{background:#ebe6f2}
+#back{background:radial-gradient(ellipse 65% 80% at var(--center) 48%,#fffefd 9%,#fbf9f9 38%,#f3eff6 72%,transparent),linear-gradient(134deg,#ebe3f0,#f8f3f5 40%,#dfd8ec)}
+body.night #back{background:radial-gradient(ellipse 66% 90% at var(--center) 52%,#604973,#413456 50%,transparent),linear-gradient(145deg,#1e192e,#291f3d)}
+#back::before{content:'';position:absolute;inset:13px;border:1px solid var(--trim);outline:1px solid var(--trim);outline-offset:4px;opacity:.8;border-radius:11px}
+#field{color:var(--filigree);height:101%}
+#jewels{color:var(--jewel)}
+#sky{opacity:.55}
+#sky i{border-radius:0;transform:rotate(45deg) scale(.74);border:1px solid var(--jewel);background:transparent;box-shadow:none}
+#sky i.flare{clip-path:none;background:var(--jewel);height:6px}
+header strong{letter-spacing:-.05em}header small{letter-spacing:.24em}
+header{top:clamp(26px,4.2vh,44px)}
+aside{border-radius:18px}
+button,select{border-radius:7px}
+#bodyPoses button[aria-pressed=true],#quick button[aria-pressed=true]{box-shadow:0 2px 7px #65457720,inset 0 0 0 2px #ffffff19}
+@media(max-width:885px){#back::before{inset:7px;outline:0}header{top:16px}}
+@media(max-height:690px){#back::before{display:none}}
+
+#field{transform:translate(-50%,-50%) scaleX(1.19)}
+#ambient{--track:var(--filigree)}
+@media(min-width:886px) and (min-height:691px){#caption{bottom:17px}nav{bottom:39px}}
+@media(max-aspect-ratio:4/5){body #stage #field{height:min(100%,148vw);transform:translate(-50%,-50%) scaleX(1.06)}}
+@media(min-width:886px) and (max-aspect-ratio:6/5){#field{transform:translate(-50%,-50%) scaleX(1.06)}}
+
+</style></head>
+<body>
+<div id="back"></div>
+<main id="stage" aria-label="GPT的三维全身模型">
+<div id="sky"></div><div id="ambient" class="shadow"></div><div id="soleL" class="shadow"></div><div id="soleR" class="shadow"></div>
+<svg id="field" viewBox="-500 -500 1000 1000" fill="none" aria-hidden="true">
+<defs>
+ <linearGradient id="thread" x1="0" y1="0" x2="0" y2="1"><stop stop-color="currentColor" stop-opacity=".52"/><stop offset=".45" stop-color="currentColor" stop-opacity=".13"/><stop offset="1" stop-color="currentColor" stop-opacity=".49"/></linearGradient>
+ <linearGradient id="frost" x1="0" y1="0" x2="1" y2="1"><stop stop-color="currentColor" stop-opacity=".58"/><stop offset=".5" stop-color="white" stop-opacity=".86"/><stop offset="1" stop-color="currentColor" stop-opacity=".29"/></linearGradient>
+ <g id="bead" stroke="currentColor" stroke-width="1.3">
+  <path d="M0 -14L9 0 0 14 -9 0Z"/><path d="M0 -8L5 0 0 8-5 0Z" fill="currentColor"/>
+ </g>
+ <g id="floret" stroke="currentColor" stroke-width="1.25">
+  <path d="M0 -26 Q5 -9 15 0Q5 9 0 26 Q-5 9 -15 0Q-5 -9 0 -26Z" fill="var(--paper)"/><path d="M0 -17Q3 -8 9 0Q3 8 0 17Q-3 8-9 0Q-3 -8 0 -17Z" fill="url(#frost)"/>
+ </g>
+ <g id="drop">
+  <use href="#bead"/><circle cy="22" r="2.4" fill="currentColor"/>
+  <path d="M0 27C-1 46 -10 66 -8 76 Q0 86 8 76 C10 66 1 46 0 27Z" fill="url(#frost)" stroke="currentColor" stroke-width="1.25"/>
+  <path d="M0 30V78M-8 72Q0 77 8 72" stroke="currentColor"/>
+ </g>
+ <g id="spiral" stroke="currentColor">
+  <path d="M-1 16C-52 -4 0 -44 30 -15 C46 1 42 32 21 37 C5 40 -3 24 6 16 Q14 10 20 18 M0 0C-2 16 -18 20 -34 10C-62 -9 -48 -56 -13 -64Q28 -75 59 -36 M-56 -7Q-74 30 -39 56Q-9 75 18 58 M37 42Q71 23 66 -9"/>
+  <path d="M-44 -15Q-10 -28 -2 -54Q-39 -44 -44 -15M32 0Q34 18 14 27Q23 13 32 0M-51 24Q-52 65 -12 53Q-42 48 -51 24" fill="currentColor" stroke="none"/>
+ </g>
+ <g id="arcade" stroke-linecap="round">
+  <path d="M-314 317V-193 Q-314 -369 -95 -393 Q-49 -400 0 -446 M-306 308V-185Q-306 -358 -90 -385Q-48 -391 0 -431" stroke="url(#thread)" stroke-width="1.2"/>
+  <path d="M-314 -90Q-326 -97 -326 -119V-200Q-326 -353 -146 -398Q-61 -413 0 -453" stroke="currentColor" stroke-opacity=".19" stroke-width="1.15"/>
+  <path d="M-293 20V-191Q-293 -346 -83 -375Q-46 -380 0 -414" stroke="currentColor" stroke-dasharray="1 6" stroke-opacity=".27" stroke-width="1.4"/>
+  <g stroke="currentColor" stroke-width="1.15" opacity=".53">
+   <path d="M-322 -205C-264 -297 -224 -300 -208 -329C-200 -350 -218 -366 -229 -351C-236 -341 -219 -334 -219 -345M-313 -205C-266 -277 -187 -296 -174 -354 M-292 -295Q-286 -340 -238 -348C-291 -309 -250 -256 -313 -240"/>
+   <path d="M-243 -358C-224 -396 -185 -365 -157 -395C-163 -370 -199 -376 -208 -363M-291 -257Q-273 -282 -283 -307Q-300 -274 -291 -257" fill="currentColor" fill-opacity=".42"/>
+   <path d="M-326 -126Q-350 -175 -327 -231Q-353 -212 -354 -169L-354 -86 M-332 163Q-313 107 -317 58M-330 198Q-323 179 -321 171"/>
+  </g>
+  <use href="#spiral" transform="translate(-284 -287) scale(.41)" opacity=".45"/>
+  <use href="#floret" x="-313" y="-202" opacity=".76"/>
+  <g id="jewels" opacity=".6">
+    <path d="M-354 -91V5 M-313 -169V-81M-313 -54V32" stroke="currentColor" stroke-dasharray="1 4"/>
+    <use href="#drop" transform="translate(-354 11) scale(.88)"/>
+    <use href="#bead" x="-313" y="-65"/><use href="#floret" x="-313" y="56"/>
+    <use href="#bead" transform="translate(-354 -67) scale(.55)"/>
+  </g>
+  <g stroke="currentColor" stroke-width="1.15" opacity=".44">
+   <path d="M-344 157Q-349 326 -214 363 Q-298 325 -282 267Q-273 229 -291 221 C-312 214 -324 247 -303 247Q-294 246 -298 236 M-345 237C-329 324 -251 401 -86 401 M-306 107V172Q-306 191 -286 207"/>
+   <path d="M-342 233Q-390 200 -348 128Q-372 188 -342 233 M-320 280Q-313 238 -322 221Q-340 247 -320 280 M-290 311Q-325 328 -348 280Q-314 290 -290 311 M-258 345Q-240 310 -240 299Q-269 309 -258 345" fill="currentColor" fill-opacity=".38"/>
+  </g>
+  <use href="#floret" transform="translate(-327 165) scale(.6)" opacity=".66"/>
+  <use href="#spiral" transform="translate(-277 331) rotate(-25) scale(.55)" opacity=".6"/>
+  <use href="#bead" transform="translate(-218 370) rotate(-65)" opacity=".67"/>
+ </g>
+</defs>
+<use href="#arcade"/><use href="#arcade" transform="scale(-1 1)"/>
+</svg>
+
+</main>
+<header><svg viewBox="-41 -41 82 82" aria-label="银丝六瓣编结" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<defs><path id="petal" d="M-10 19 C-19 11 -20 2 -16 -12 L-13 -23 Q-10 -35 1 -35 C12 -35 16 -27 13 -18 L9 -9" /></defs>
+<g stroke="currentColor" stroke-width="8.2">
+<use href="#petal"/><use href="#petal" transform="rotate(60)"/><use href="#petal" transform="rotate(120)"/><use href="#petal" transform="rotate(180)"/><use href="#petal" transform="rotate(240)"/><use href="#petal" transform="rotate(300)"/>
+</g>
+<g stroke="var(--paper)" stroke-width="2.4">
+<use href="#petal"/><use href="#petal" transform="rotate(60)"/><use href="#petal" transform="rotate(120)"/><use href="#petal" transform="rotate(180)"/><use href="#petal" transform="rotate(240)"/><use href="#petal" transform="rotate(300)"/>
+</g>
+<path d="M0 -8L5.8 0 0 8-5.8 0Z" fill="currentColor"/></svg>
+<div><strong>GPT</strong><small>角色图鉴　/　3D</small></div></header>
+<button id="open" aria-expanded="false" aria-controls="panel">姿态</button>
+<aside id="panel">
+<h2 id="poseLabel"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="4" r="2.1"/><path d="M4 7l8 3 8-3m-8 3v5m-5 7 5-7 5 7"/></svg>身体姿态<span>POSE</span></h2>
+<div id="bodyPoses"></div>
+<h2><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14q3.5 4.6 7 0M9 9v1M15 9v1"/></svg>面部表情<span>EXPRESSION</span></h2>
+<div id="quick"></div><select id="picker" aria-label="全部表情与口型"></select><button id="show" aria-pressed="false">▷　自动演示</button>
+<div class="sep"></div>
+<label class="toggle">眨眼与自然摆动<input id="alive" type="checkbox" checked></label>
+<label class="toggle">视线跟随镜头<input id="follow" type="checkbox" checked></label>
+<label class="toggle">深色背景<input id="dark" type="checkbox"></label>
+<label class="toggle" hidden style="gap:12px" id="groomLabel">前发分层<select style="max-width:64%;min-height:30px;font-size:12px" id="groom" aria-label="逐层查看前发"><option value="3">完整 · 加入细发</option><option value="2">底层与主发束</option><option value="1">仅底层</option><option value="0">隐藏前发</option></select></label>
+</aside>
+<nav aria-label="构图"><button data-cam="full">全身</button><button data-cam="torso">半身</button><button data-cam="face">肖像</button><button data-cam="boots">鞋履</button><b></b><button id="reset" aria-label="回到正面" title="回到正面"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4v6h6M4 9a8.6 8.6 0 1 1 .2 7"/></svg></button></nav>
+<div id="caption">拖动旋转　·　滚轮缩放　·　右键平移</div>
+<div id="loading">正在载入GPT的全身模型…</div>
+<script>
+if(location.search.includes('test'))document.body.classList.add('test')
+let seed=13113;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
+for(let i=0;i<39;i++){
+ let a=document.createElement('i'),f=(i%7===0),d=f?4+rand()*3:1.5+rand()**2*3.2;
+ a.className=f?'flare':'';a.style.cssText='width:'+d+'px;height:'+d+'px;left:'+(rand()*117)+'%;top:'+(rand()*100)+'%;opacity:'+(.25+rand()*.74);
+ document.getElementById('sky').appendChild(a)
+}
+</script>

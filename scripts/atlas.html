@@ -1,0 +1,83 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>面部源文件 · UV 分区</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f8f7fc;color:#28243a;font:16px/1.6 "Microsoft YaHei",sans-serif}
+main{display:grid;grid-template-columns:minmax(260px,320px) minmax(200px,1fr);gap:28px;width:min(1280px,95%);margin:26px auto}
+h1{font:italic 34px Georgia;margin:2px 0 12px}h2{font-size:17px;margin:0 0 8px}#stats,p{font-size:14px}#stats{margin:18px 0 12px;color:#5b486b}svg{background:#ebe7ef;display:block;width:100%;max-height:calc(100vh - 90px);aspect-ratio:1}
+button,select,a{font:inherit;color:#4e3966}button,select{cursor:pointer;border:1px solid #cdc1d6;background:white;border-radius:8px;padding:4px 10px;margin:2px;font-size:14px}button[aria-pressed=true]{background:#553c77;color:white}
+label{font-size:14px}summary{cursor:pointer}#links{display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin-bottom:8px}input{accent-color:#5e4875}
+small{color:#796d86}a{font-size:14px}
+@media(max-width:720px){main{grid-template-columns:1fr;margin:12px auto;gap:12px}h1{font-size:26px}p{margin:6px 0}}
+[hidden]{display:none!important}canvas{display:block;width:100%;max-width:calc(100vh - 130px);aspect-ratio:1;border:1px solid #ded9e9;border-radius:10px;margin:auto;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}#mesh input{vertical-align:middle;width:54%;accent-color:#523888}#mesh{border-top:1px solid #d6cfe1;margin:16px 0;padding-top:10px}#mesh label{display:block}#links{gap:10px}#uvtab,#geotab{margin:0}#lines{margin-left:2px}.help{color:#675a7f;line-height:1.65;font-size:13px}
+</style></head><body><main><aside><small>UV &nbsp; / &nbsp; 面部拓扑</small><h1></h1><h2>选择要研究的图层</h2><div id="areas"></div>
+<div id="stats"></div><label>形态键 <select id="pose"></select></label><p id="motion"></p>
+<div id="mesh" hidden><label>权重 <input id="mix" type="range" min="0" max="100" value="100"><output id="pct"></output></label><label><input id="base" type="checkbox" checked style="width:auto"> 叠加静止轮廓</label>
+<p class="help">拖动旋转，双击回到正面。青色是所选分区，金色是静止位置，灰紫是相邻结构。用同一个权重检查眼线与虹膜闭合。特效片在未激活时会收进头内。</p></div>
+<details><summary>怎样在 Blender 中定位</summary><p>打开头部源文件，选择 Body，进入编辑模式。先全部取消选择，在顶点组中找到上面的英文组名并点击选择。切入 UV 编辑视图，按同一组检查贴图。</p>
+<p>UV 对应静止的纹理坐标。形态键切换显示该分区在三维空间的最大顶点位移。位移数值按比例调整前的毫米计，包含收进头内的特效片。</p></details>
+</aside><article><div id="links"><button id="uvtab" aria-pressed="true">贴图 UV</button><button id="geotab" aria-pressed="false">三维形态</button><label><input type=checkbox id="lines" checked> 显示网格</label><label><input type=checkbox id="crop" checked> 聚焦分区</label><a href="Portrait.png">面部贴图 ↗</a><a href="Studio_Face_Effect.png">表情贴图 ↗</a></div>
+<svg viewBox="0 0 4096 4096" xmlns="http://www.w3.org/2000/svg"><image width="4096" height="4096" href="Portrait.png"/><path id="grid" fill="none" stroke="#00ebd6" stroke-width="1" vector-effect="non-scaling-stroke"/></svg><canvas id="wire" hidden width="1450" height="1450" aria-label="原头部网格和形态键旋转对照"></canvas>
+</article></main><script>
+const ref=/*HEAD*/{}, $=v=>document.querySelector(v),names={Iris:'虹膜',Pupil:'瞳孔',Glint:'反光',Liner:'上眼线',Rim:'睑缘',Lashes:'睫毛',Crease:'眼褶',Brow:'眉',Contour:'脸型',Ear:'耳',Nose:'鼻尖',Mouth:'口腔',FX:'表情片'}
+$('h1').textContent=ref.case
+let selected='Iris'
+for(const [k,l] of Object.entries(names)){let b=document.createElement('button');b.dataset.key=k;b.textContent=l;b.onclick=()=>{selected=k;paint()};$('#areas').append(b)}
+for(const k of Object.keys(ref.motion))$('#pose').append(new Option(k,k))
+$('#pose').value='blink'
+const wire=$('#wire'),ctx=wire.getContext('2d')
+let geometry=false,yaw=0,pitch=0,start
+function mode(b){geometry=b;$('#geotab').setAttribute('aria-pressed',String(b));$('#uvtab').setAttribute('aria-pressed',String(!b));wire.hidden=$('#mesh').hidden=!b;$('svg').style.display=b?'none':'';paint()}
+$('#uvtab').onclick=()=>mode(false);$('#geotab').onclick=()=>mode(true)
+wire.onpointerdown=e=>{start=[e.clientX,e.clientY,yaw,pitch];wire.setPointerCapture(e.pointerId)}
+wire.onpointermove=e=>{if(!start)return;yaw=start[2]+(e.clientX-start[0])*.009;pitch=Math.max(-1.5,Math.min(1.5,start[3]+(e.clientY-start[1])*.009));draw()}
+wire.onlostpointercapture=()=>start=null
+wire.ondblclick=()=>{pitch=yaw=0;draw()}
+function draw(){
+ if(!geometry)return
+ const t=$('#mix').value/100,base=ref.space.points,points=Float64Array.from(base),ar=ref.space.deltas[$('#pose').value]
+ $('#pct').textContent=Math.round(t*100)+'%'
+ for(let i=0;i<ar.length;i+=4)for(let j=0;j<3;j++)points[3*ar[i]+j]+=t*ar[i+1+j]
+ let xs=[Infinity,Infinity,Infinity],xe=xs.map(x=>-x)
+ const focus=$('#crop').checked?selected:'Contour'
+ for(let ix of ref.areas[focus].edges)for(let j=0;j<3;j++){
+  const m=ix*3+j
+  xs[j]=Math.min(xs[j],base[m],points[m]);xe[j]=Math.max(xe[j],base[m],points[m])
+ }
+ const [X,Y,Z]=xe.map((x,i)=>(x+xs[i])/2)
+ const sin=Math.sin(yaw),cos=Math.cos(yaw),s=Math.sin(pitch),c=Math.cos(pitch)
+ const scale=1130/Math.max(13000,...xe.map((x,i)=>x-xs[i]))
+ const project=a=>{
+  let xy=new Float64Array(a.length/3*2)
+  for(let j=0,k=0;j<a.length;j+=3){
+   const x=a[j]-X,y=a[j+1]-Y,z=a[j+2]-Z
+   xy[k++]=725+scale*(cos*x+sin*z)
+   xy[k++]=725-scale*(c*y-s*(z*cos-x*sin))
+  }
+  return xy
+ }
+ const blend=project(points),fixed=project(base)
+ ctx.fillStyle='#fcfbff';ctx.fillRect(0,0,1450,1450)
+ function lines(key,pos,col,w){
+  const ids=ref.areas[key].edges;ctx.strokeStyle=col;ctx.lineWidth=w;ctx.beginPath()
+  for(let j=0;j<ids.length;j+=2){
+   let i=2*ids[j],k=2*ids[j+1]
+   ctx.moveTo(pos[i],pos[i+1]);ctx.lineTo(pos[k],pos[k+1])
+  }
+  ctx.stroke()
+ }
+ if($('#lines').checked)for(let k in names)if(k!==selected&&k!=='FX')lines(k,blend,k==='Contour'?'#54386a24':'#4d39644a',1.6)
+ if($('#base').checked)lines(selected,fixed,'#c6751ea6',2.5)
+ lines(selected,blend,'#007c86e0',selected==='Contour'?1.9:3.6)
+}
+$('#mix').oninput=draw
+function paint(){
+ const v=ref.areas[selected],[[u0,v0],[u1,v1]]=v.box
+ document.querySelectorAll('#areas button').forEach(el=>el.setAttribute('aria-pressed',el.dataset.key===selected))
+ const r=4096,z=Math.min(4096,Math.max(170,1.09*r*Math.max(u1-u0,v1-v0))),fit=n=>Math.max(0,Math.min(n-z/2,r-z))
+ $('#grid').setAttribute('d',$('#lines').checked?v.path:'')
+ $('image').setAttribute('href',selected==='FX'?'Studio_Face_Effect.png':'Portrait.png')
+ $('svg').setAttribute('viewBox',$('#crop').checked?[fit(r*(u1+u0)/2),fit(r*(1-(v1+v0)/2)),z,z].join(' '):'0 0 4096 4096')
+ $('#stats').textContent='Study.'+selected+'　·　'+v.count+' 个顶点'
+ $('#motion').textContent='该分区最大位移为 '+ref.motion[$('#pose').value][selected]+' mm。'
+ draw()
+}
+for(const el of document.querySelectorAll('input,select'))el.onchange=paint;paint()
+</script></body></html>

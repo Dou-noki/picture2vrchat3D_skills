@@ -1,0 +1,4 @@
+interface:
+  display_name: "picture2vrchat3D_skills"
+  short_description: "用一份外置参考工程和多角度设计图制作带表情、可离线预览的二次元三维角色"
+  default_prompt: "请用 $picture2vrchat3d-skills 检查我提供的至少一份参考模型工程和新角色多角度设计图，先定脸和眼睛，再分层建发与全身，复查穿模，交付 Blender、GLB 和专属互动网页。"
